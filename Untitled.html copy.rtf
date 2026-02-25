@@ -1,0 +1,282 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2639
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww28300\viewh17140\viewkind0
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 import \{ useState \} from 'react';\
+import \{ useNavigate \} from 'react-router-dom';\
+import \{ ArrowLeft \} from 'lucide-react';\
+import \{ useEventStore \} from '../store/eventStore';\
+\
+export default function CreateEventPage() \{\
+  const navigate = useNavigate();\
+  const addEvent = useEventStore((state) => state.addEvent);\
+\
+  const [formData, setFormData] = useState(\{\
+    title: '',\
+    description: '',\
+    date: '',\
+    startTime: '09:00',\
+    endTime: '17:00',\
+    location: '',\
+    category: 'conference' as const,\
+    capacity: 100,\
+    organizer: '',\
+    tags: '',\
+  \});\
+\
+  const [errors, setErrors] = useState<Record<string, string>>(\{\});\
+\
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => \{\
+    const \{ name, value \} = e.target;\
+    setFormData((prev) => (\{\
+      ...prev,\
+      [name]: name === 'capacity' ? parseInt(value) : value,\
+    \}));\
+    if (errors[name]) \{\
+      setErrors((prev) => (\{ ...prev, [name]: '' \}));\
+    \}\
+  \};\
+\
+  const validateForm = () => \{\
+    const newErrors: Record<string, string> = \{\};\
+\
+    if (!formData.title.trim()) newErrors.title = 'Title is required';\
+    if (!formData.description.trim()) newErrors.description = 'Description is required';\
+    if (!formData.date) newErrors.date = 'Date is required';\
+    if (!formData.location.trim()) newErrors.location = 'Location is required';\
+    if (!formData.organizer.trim()) newErrors.organizer = 'Organizer name is required';\
+    if (formData.capacity < 1) newErrors.capacity = 'Capacity must be at least 1';\
+\
+    setErrors(newErrors);\
+    return Object.keys(newErrors).length === 0;\
+  \};\
+\
+  const handleSubmit = (e: React.FormEvent) => \{\
+    e.preventDefault();\
+\
+    if (!validateForm()) return;\
+\
+    addEvent(\{\
+      title: formData.title,\
+      description: formData.description,\
+      date: new Date(formData.date),\
+      startTime: formData.startTime,\
+      endTime: formData.endTime,\
+      location: formData.location,\
+      category: formData.category as any,\
+      capacity: formData.capacity,\
+      organizer: formData.organizer,\
+      attendees: 0,\
+      status: 'upcoming',\
+      tags: formData.tags\
+        .split(',')\
+        .map((tag) => tag.trim())\
+        .filter((tag) => tag),\
+    \});\
+\
+    navigate('/events');\
+  \};\
+\
+  return (\
+    <div className="space-y-8">\
+      \{/* Back Button */\}\
+      <button \
+        onClick=\{() => navigate('/events')\}\
+        className="flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-semibold"\
+      >\
+        <ArrowLeft className="w-5 h-5" />\
+        Back to Events\
+      </button>\
+\
+      \{/* Form Container */\}\
+      <div className="max-w-3xl mx-auto">\
+        <div className="card">\
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Create New Event</h1>\
+          <p className="text-gray-600 mb-8">Fill out the form below to create your event.</p>\
+\
+          <form onSubmit=\{handleSubmit\} className="space-y-6">\
+            \{/* Title */\}\
+            <div>\
+              <label className="block text-sm font-bold text-gray-700 mb-2">\
+                Event Title *\
+              </label>\
+              <input\
+                type="text"\
+                name="title"\
+                value=\{formData.title\}\
+                onChange=\{handleChange\}\
+                placeholder="e.g., React Advanced Patterns Workshop"\
+                className=\{`input-field $\{errors.title ? 'border-red-500 focus:ring-red-500' : ''\}`\}\
+              />\
+              \{errors.title && <p className="text-red-600 text-sm mt-1">\{errors.title\}</p>\}\
+            </div>\
+\
+            \{/* Description */\}\
+            <div>\
+              <label className="block text-sm font-bold text-gray-700 mb-2">\
+                Description *\
+              </label>\
+              <textarea\
+                name="description"\
+                value=\{formData.description\}\
+                onChange=\{handleChange\}\
+                placeholder="Describe your event..."\
+                rows=\{4\}\
+                className=\{`input-field $\{errors.description ? 'border-red-500 focus:ring-red-500' : ''\}`\}\
+              />\
+              \{errors.description && <p className="text-red-600 text-sm mt-1">\{errors.description\}</p>\}\
+            </div>\
+\
+            \{/* Date and Time */\}\
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">\
+              <div>\
+                <label className="block text-sm font-bold text-gray-700 mb-2">\
+                  Date *\
+                </label>\
+                <input\
+                  type="date"\
+                  name="date"\
+                  value=\{formData.date\}\
+                  onChange=\{handleChange\}\
+                  className=\{`input-field $\{errors.date ? 'border-red-500 focus:ring-red-500' : ''\}`\}\
+                />\
+                \{errors.date && <p className="text-red-600 text-sm mt-1">\{errors.date\}</p>\}\
+              </div>\
+\
+              <div>\
+                <label className="block text-sm font-bold text-gray-700 mb-2">\
+                  Start Time\
+                </label>\
+                <input\
+                  type="time"\
+                  name="startTime"\
+                  value=\{formData.startTime\}\
+                  onChange=\{handleChange\}\
+                  className="input-field"\
+                />\
+              </div>\
+\
+              <div>\
+                <label className="block text-sm font-bold text-gray-700 mb-2">\
+                  End Time\
+                </label>\
+                <input\
+                  type="time"\
+                  name="endTime"\
+                  value=\{formData.endTime\}\
+                  onChange=\{handleChange\}\
+                  className="input-field"\
+                />\
+              </div>\
+            </div>\
+\
+            \{/* Location */\}\
+            <div>\
+              <label className="block text-sm font-bold text-gray-700 mb-2">\
+                Location *\
+              </label>\
+              <input\
+                type="text"\
+                name="location"\
+                value=\{formData.location\}\
+                onChange=\{handleChange\}\
+                placeholder="e.g., San Francisco, CA"\
+                className=\{`input-field $\{errors.location ? 'border-red-500 focus:ring-red-500' : ''\}`\}\
+              />\
+              \{errors.location && <p className="text-red-600 text-sm mt-1">\{errors.location\}</p>\}\
+            </div>\
+\
+            \{/* Category and Capacity */\}\
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">\
+              <div>\
+                <label className="block text-sm font-bold text-gray-700 mb-2">\
+                  Category\
+                </label>\
+                <select\
+                  name="category"\
+                  value=\{formData.category\}\
+                  onChange=\{handleChange\}\
+                  className="input-field cursor-pointer"\
+                >\
+                  <option value="conference">Conference</option>\
+                  <option value="workshop">Workshop</option>\
+                  <option value="networking">Networking</option>\
+                  <option value="social">Social</option>\
+                  <option value="webinar">Webinar</option>\
+                </select>\
+              </div>\
+\
+              <div>\
+                <label className="block text-sm font-bold text-gray-700 mb-2">\
+                  Capacity *\
+                </label>\
+                <input\
+                  type="number"\
+                  name="capacity"\
+                  value=\{formData.capacity\}\
+                  onChange=\{handleChange\}\
+                  min="1"\
+                  className=\{`input-field $\{errors.capacity ? 'border-red-500 focus:ring-red-500' : ''\}`\}\
+                />\
+                \{errors.capacity && <p className="text-red-600 text-sm mt-1">\{errors.capacity\}</p>\}\
+              </div>\
+            </div>\
+\
+            \{/* Organizer */\}\
+            <div>\
+              <label className="block text-sm font-bold text-gray-700 mb-2">\
+                Organizer Name *\
+              </label>\
+              <input\
+                type="text"\
+                name="organizer"\
+                value=\{formData.organizer\}\
+                onChange=\{handleChange\}\
+                placeholder="e.g., Tech Academy"\
+                className=\{`input-field $\{errors.organizer ? 'border-red-500 focus:ring-red-500' : ''\}`\}\
+              />\
+              \{errors.organizer && <p className="text-red-600 text-sm mt-1">\{errors.organizer\}</p>\}\
+            </div>\
+\
+            \{/* Tags */\}\
+            <div>\
+              <label className="block text-sm font-bold text-gray-700 mb-2">\
+                Tags (comma-separated)\
+              </label>\
+              <input\
+                type="text"\
+                name="tags"\
+                value=\{formData.tags\}\
+                onChange=\{handleChange\}\
+                placeholder="e.g., react, javascript, web-development"\
+                className="input-field"\
+              />\
+              <p className="text-gray-500 text-sm mt-1">Separate tags with commas</p>\
+            </div>\
+\
+            \{/* Buttons */\}\
+            <div className="flex gap-4 pt-6 border-t border-gray-200">\
+              <button\
+                type="button"\
+                onClick=\{() => navigate('/events')\}\
+                className="btn-secondary flex-1"\
+              >\
+                Cancel\
+              </button>\
+              <button\
+                type="submit"\
+                className="btn-primary flex-1"\
+              >\
+                Create Event\
+              </button>\
+            </div>\
+          </form>\
+        </div>\
+      </div>\
+    </div>\
+  );\
+\}\
+}
